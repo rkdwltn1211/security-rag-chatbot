@@ -1,0 +1,110 @@
+.markdown-answer {
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: left;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.markdown-answer :is(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: inherit;
+  letter-spacing: normal;
+  margin: 12px 0 6px;
+}
+
+.markdown-answer :is(h1, h2, h3) {
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+
+.markdown-answer h1 { font-size: 20px; }
+.markdown-answer h2 { font-size: 18px; }
+.markdown-answer h3 { font-size: 17px; }
+
+.markdown-answer :is(p, ul, ol, pre, blockquote) {
+  margin: 0 0 10px;
+}
+
+.markdown-answer :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.markdown-answer li + li { margin-top: 4px; }
+.markdown-answer li > :is(ul, ol) { margin: 4px 0 0; }
+.markdown-answer li > p { margin-bottom: 4px; }
+
+.markdown-answer blockquote {
+  border-left: 3px solid #bbb;
+  padding-left: 12px;
+}
+
+.markdown-answer a {
+  color: #174f91;
+  text-decoration: underline;
+}
+
+.markdown-answer code {
+  display: inline;
+  color: #333;
+  background: #f1f3f5;
+  font-size: 0.9em;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.markdown-answer pre {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  padding: 12px;
+  border-radius: 6px;
+  color: #333;
+  background: #f1f3f5;
+}
+
+.markdown-answer pre code {
+  padding: 0;
+  background: transparent;
+  line-height: inherit;
+}
+
+.markdown-answer > :first-child { margin-top: 0; }
+.markdown-answer > :last-child,
+.markdown-answer :is(li, blockquote) > :last-child { margin-bottom: 0; }
+
+@media (max-width: 480px) {
+  .markdown-answer :is(ul, ol) { padding-inline-start: 1.25em; }
+}
+
+/* Chat header */
+.chat-header { padding: 16px 20px; }
+
+.chat-account > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-account > span:last-of-type,
+.chat-account > button {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .chat-header {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .chat-account {
+    align-self: stretch;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
