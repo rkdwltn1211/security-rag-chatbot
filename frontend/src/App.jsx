@@ -2,7 +2,25 @@ import { useState, useRef } from "react"
 import Login from "./Login"
 import Dashboard from "./Dashboard"
 import API_URL from "./api"
+import Markdown from "react-markdown"
+import "./MarkdownAnswer.css"
 
+const markdownComponents = {
+  a({ href, children }) {
+    if (!href || !/^https?:\/\/[^/\\\s]/i.test(href)) return children
+    let url
+    try {
+      url = new URL(href)
+    } catch {
+      return children
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:") return children
+    return <a href={url.href} target="_blank" rel="noopener noreferrer">{children}</a>
+  },
+  img({ alt }) {
+    return alt?.trim() ? "[이미지: " + alt + "]" : null
+  }
+}
 
 function App() {
 // 변경
@@ -45,7 +63,7 @@ function App() {
   }
 
   const handleAsk = async () => {
-    if (!question.trim()) return
+    if (loading || !question.trim()) return
 
     const userMessage = { role: "user", content: question }
     setMessages(prev => [...prev, userMessage])
@@ -84,6 +102,7 @@ function App() {
       setMessages(prev => [...prev, {
         role: "assistant",
         content: "오류가 발생했습니다. 서버를 확인해주세요.",
+        isError: true,
         sources: ""
       }])
     } finally {
@@ -103,12 +122,12 @@ function App() {
   return (
     <div style={styles.container}>
       {/* 헤더 */}
-      <div style={styles.header}>
+      <div className="chat-header" style={styles.header}>
         <div>
           <h1 style={styles.headerTitle}>🔒 IT 보안 정책 AI 어시스턴트</h1>
           <p style={styles.headerSubtitle}>ISMS-P 문서 기반 Self-Correction RAG 시스템</p>
         </div>
-        <div style={styles.userInfo}>
+        <div className="chat-account" style={styles.userInfo}>
           <span style={styles.userName}>👤 {username}</span>
           <span style={styles.userRole}>{role}</span>
           {role === "ADMIN" && (
@@ -132,6 +151,7 @@ function App() {
         )}
 
       {messages.map((msg, idx) => {
+      const isMarkdown = msg.role === "assistant" && !msg.isError
       // 경고 메시지 감지
       const isWarning = msg.role === "assistant" && (
         msg.content.includes("찾을 수 없") ||
@@ -145,8 +165,16 @@ function App() {
           ref={msg.role === "assistant" && idx === messages.length - 1 ? lastAiMessageRef : null}
           style={msg.role === "user" ? styles.userBubbleWrap : styles.aiBubbleWrap}
         >
-          <div style={msg.role === "user" ? styles.userBubble : isWarning ? styles.warningBubble : styles.aiBubble}>
-            <p style={styles.bubbleText}>{msg.content}</p>
+          <div style={isMarkdown
+            ? { ...(isWarning ? styles.warningBubble : styles.aiBubble), ...styles.answerBubble }
+            : msg.role === "user" ? styles.userBubble : styles.aiBubble}>
+            {isMarkdown ? (
+              <div className="markdown-answer">
+                <Markdown skipHtml components={markdownComponents}>{msg.content}</Markdown>
+              </div>
+            ) : (
+              <p style={styles.bubbleText}>{msg.content}</p>
+            )}
             {msg.sources && (
               <div style={styles.sources}>
                 <p style={styles.sourcesTitle}>📚 출처</p>
@@ -191,7 +219,7 @@ function App() {
 
 const styles = {
   container: {
-    maxWidth: "800px",
+    maxWidth: "min(800px, 100%)",
     margin: "0 auto",
     height: "100vh",
     display: "flex",
@@ -202,7 +230,6 @@ const styles = {
   header: {
     backgroundColor: "#1a1a2e",
     color: "white",
-    padding: "16px 20px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center"
@@ -288,21 +315,29 @@ const styles = {
     lineHeight: "1.6",
     whiteSpace: "pre-wrap"
   },
+  answerBubble: {
+    minWidth: 0,
+    boxSizing: "border-box",
+    padding: "14px 16px"
+  },
   sources: {
-    marginTop: "10px",
+    textAlign: "left",
+    marginTop: "12px",
     paddingTop: "10px",
-    borderTop: "1px solid #eee"
+    borderTop: "1px solid #e0e0e0"
   },
   sourcesTitle: {
-    margin: "0 0 4px",
-    fontSize: "12px",
+    margin: "0 0 6px",
+    fontSize: "13px",
     fontWeight: "bold",
-    color: "#666"
+    color: "#444"
   },
   sourcesText: {
     margin: 0,
-    fontSize: "12px",
-    color: "#888",
+    fontSize: "13px",
+    color: "#555",
+    lineHeight: 1.7,
+    overflowWrap: "anywhere",
     whiteSpace: "pre-wrap"
   },
   inputArea: {
